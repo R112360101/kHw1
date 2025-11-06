@@ -1,0 +1,119 @@
+package com.example.lab3
+
+import android.os.Bundle
+import android.widget.Button
+import android.widget.EditText
+import android.widget.RadioGroup
+import android.widget.TextView
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var edName: EditText
+    private lateinit var tvText: TextView
+    private lateinit var radioGroup: RadioGroup
+    private lateinit var btnMora: Button
+    private lateinit var tvName: TextView
+    private lateinit var tvWinner: TextView
+    private lateinit var tvMyMora: TextView
+    private lateinit var tvTargetMora: TextView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        setContentView(R.layout.activity_main)
+
+        edName = findViewById(R.id.edName)
+        tvText = findViewById(R.id.tvText)
+        radioGroup = findViewById(R.id.radioGroup)
+        btnMora = findViewById(R.id.btnMora)
+        tvName = findViewById(R.id.tvName)
+        tvWinner = findViewById(R.id.tvWinner)
+        tvMyMora = findViewById(R.id.tvMyMora)
+        tvTargetMora = findViewById(R.id.tvTargetMora)
+
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+            insets
+        }
+
+        resetUI()
+
+        btnMora.setOnClickListener {
+            playGame()
+        }
+    }
+
+    private fun playGame() {
+        val playerName = edName.text.toString()
+
+        if (playerName.isEmpty()) {
+            tvText.text = getString(R.string.status_prompt_enter_name)
+            return
+        }
+
+        val myMora = when (radioGroup.checkedRadioButtonId) {
+            R.id.btnScissor -> Mora.SCISSOR
+            R.id.btnStone -> Mora.STONE
+            else -> Mora.PAPER
+        }
+
+        val targetMora = Mora.random()
+
+        tvName.text = getString(
+            R.string.display_name,
+            getString(R.string.label_name),
+            playerName
+        )
+        tvMyMora.text = getString(
+            R.string.display_mora,
+            getString(R.string.label_my_mora),
+            myMora.toDisplayString(this)
+        )
+        tvTargetMora.text = getString(
+            R.string.display_mora,
+            getString(R.string.label_target_mora),
+            targetMora.toDisplayString(this)
+        )
+
+        when {
+            myMora == targetMora -> {
+                tvWinner.text = getString(
+                    R.string.display_winner,
+                    getString(R.string.label_winner),
+                    getString(R.string.winner_draw)
+                )
+                tvText.text = getString(R.string.status_result_draw)
+            }
+            myMora.beats(targetMora) -> {
+                tvWinner.text = getString(
+                    R.string.display_winner,
+                    getString(R.string.label_winner),
+                    getString(R.string.winner_player_name, playerName)
+                )
+                tvText.text = getString(R.string.status_result_win)
+            }
+            else -> {
+                tvWinner.text = getString(
+                    R.string.display_winner,
+                    getString(R.string.label_winner),
+                    getString(R.string.winner_computer)
+                )
+                tvText.text = getString(R.string.status_result_lose)
+            }
+        }
+    }
+
+    private fun resetUI() {
+        tvName.text = getString(R.string.label_name)
+        tvWinner.text = getString(R.string.label_winner)
+        tvMyMora.text = getString(R.string.label_my_mora)
+        tvTargetMora.text = getString(R.string.label_target_mora)
+        tvText.text = getString(R.string.status_prompt_enter_name)
+    }
+}
